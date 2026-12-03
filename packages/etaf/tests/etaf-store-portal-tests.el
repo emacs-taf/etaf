@@ -1,46 +1,10 @@
-;;; etaf-m6-primitives-tests.el --- Tests for View sugar, store, Portal and Suspense -*- lexical-binding: t; -*-
+;;; etaf-store-portal-tests.el --- Tests for Store, Transition, Portal and Suspense -*- lexical-binding: t; -*-
 
 ;; SPDX-License-Identifier: GPL-3.0-or-later
 
 ;;; Code:
 
 (require 'etaf-test-support)
-
-(ert-deftest etaf-view-declarative-when-unless-cond-and-let ()
-  "Native when/unless/cond/let/let* and inline text expressions update reactively."
-  (let ((flag (etaf-ref nil))
-        (stage (etaf-ref 'idle))
-        (count (etaf-ref 1)))
-    (etaf-test-with-mount
-        (_runtime
-         (etaf-view
-          (column
-            (when (etaf-value flag)
-              (text "shown-when")
-              (text "extra-when"))
-            (unless (etaf-value flag)
-              (text "shown-unless"))
-            (cond
-             ((eq (etaf-value stage) 'idle) (text "stage-idle"))
-             ((eq (etaf-value stage) 'busy) (text "stage-busy"))
-             (t (text "stage-done")))
-            (let* ((n (etaf-value count))
-                   (doubled (* 2 n)))
-              (text :font-weight (expr (if (> n 1) 'bold 'normal))
-                    (format "n=%d d=%d" n doubled))))))
-      (should (equal (etaf-test-lines) '("shown-unless" "stage-idle" "n=1 d=2")))
-      (etaf-set-value flag t)
-      (should (equal (etaf-test-lines)
-                     '("shown-when" "extra-when" "stage-idle" "n=1 d=2")))
-      (etaf-set-value stage 'busy)
-      (should (equal (etaf-test-lines)
-                     '("shown-when" "extra-when" "stage-busy" "n=1 d=2")))
-      (etaf-set-value stage 'other)
-      (etaf-set-value count 3)
-      (should (equal (etaf-test-lines)
-                     '("shown-when" "extra-when" "stage-done" "n=3 d=6")))
-      (should (eq (etaf-test-face-attribute (etaf-test-face-at "n=3 d=6") :weight)
-                  'bold)))))
 
 (ert-deftest etaf-store-path-isolation-and-updates ()
   "Updating one store path notifies only that branch and ancestors, never siblings."
@@ -254,5 +218,5 @@
       (etaf-resource-dispose res-a)
       (etaf-resource-dispose res-b))))
 
-(provide 'etaf-m6-primitives-tests)
-;;; etaf-m6-primitives-tests.el ends here
+(provide 'etaf-store-portal-tests)
+;;; etaf-store-portal-tests.el ends here
